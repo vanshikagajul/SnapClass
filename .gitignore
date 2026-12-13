@@ -6,7 +6,10 @@
 __pycache__
 
 venv/
+.streamlit/secrets.toml
 .streamlit/
+!.streamlit/
+!.streamlit/config.toml
 
 dist/
 

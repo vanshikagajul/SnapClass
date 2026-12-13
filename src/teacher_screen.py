@@ -190,44 +190,56 @@ def teacher_tab_take_attendance():
 
                         
 
-
-
-
-
-
-
 def teacher_tab_manage_subjects():
     teacher_id = st.session_state.teacher_data['teacher_id']
-    col1,col2 = st.columns(2)
-    with col1:
-       st.header('Manage Subjects',width='stretch')
-    with col2:
-       if st.button('Create New Subject',width='stretch'):
-           create_subject_dialog(teacher_id)
 
-   #List all Subjects
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.header('Manage Subjects', width='stretch')
+
+    with col2:
+        if st.button('Create New Subject', width='stretch'):
+            create_subject_dialog(teacher_id)
+
+    # List all subjects
     subjects = get_teacher_subjects(teacher_id)
+
     if subjects:
         for sub in subjects:
-            stats = [
-                ("🫂","Students",sub.get('total_students',0)),("⏰","Classes",sub.get('total_classes',0)),
-            ]
-        def share_btn():
-            if st.button(f"Share Code:{sub['name']}", key=f"share_{sub['subject_code']}", icon=":material/share:"):
-                         share_subject_dialog(sub['name'],sub['subject_code'])
-            st.space()
 
-        subject_card(
-            name = sub['name'],
-            code = sub['subject_code'],
-            section = sub['section'],
-            stats = stats,
-            footer_callback=share_btn
-        )
+            stats = [
+                ("🫂", "Students", sub.get('total_students', 0)),
+                ("⏰", "Classes", sub.get('total_classes', 0)),
+            ]
+
+            def share_btn(subject=sub):
+                if st.button(
+                    f"Share Code: {subject['name']}",
+                    key=f"share_{subject['subject_code']}",
+                    icon=":material/share:"
+                ):
+                    share_link = (
+                        f"https://mysnapclass-ai-attendance.streamlit.app/"
+                        f"?join-code={subject['subject_code']}"
+                    )
+
+                    share_subject_dialog(
+                        subject['name'],
+                        subject['subject_code']
+                    )
+
+            subject_card(
+                name=sub['name'],
+                code=sub['subject_code'],
+                section=sub['section'],
+                stats=stats,
+                footer_callback=share_btn
+            )
+
     else:
-       st.info("NO SUBJECTS FOUND.CREATE ONE ABOVE")
-    
-                         
+        st.info("NO SUBJECTS FOUND. CREATE ONE ABOVE")
+              
 
 
 def teacher_tab_attendance_records():
